@@ -1,0 +1,11 @@
+[settings]
+lockfile_platforms = [
+  "linux-x64",
+  "macos-arm64",
+]
+
+# 新しいリリースは、公開から7日経過してから更新対象にする
+minimum_release_age = "7d"
+
+[tools]
+"aqua:d2lang/d2" = 'latest'
