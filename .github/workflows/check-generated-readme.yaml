@@ -17,10 +17,10 @@ jobs:
       - name: Install mise tools
         uses: jdx/mise-action@v5.5.0
 
-      - name: Install sbx and envsubst
+      - name: Install sbx, envsubst, and jq
         run: |
           brew trust docker/tap
-          brew install docker/tap/sbx gettext
+          brew install docker/tap/sbx gettext jq
           echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
 
       - name: Sign in to Docker Sandboxes
@@ -33,6 +33,7 @@ jobs:
           printf '%s\n' "$DOCKER_PAT" | sbx login --username "$DOCKER_ID" --password-stdin
 
       - name: Generate README
+        id: generate-readme
         working-directory: 00-introduction-and-status
         run: mise generate-readme
 
@@ -42,7 +43,7 @@ jobs:
           git diff --exit-code -- 00-introduction-and-status/README.md
 
       - name: Upload generated README
-        if: always()
+        if: ${{ always() && steps.generate-readme.outcome == 'success' }}
         uses: actions/upload-artifact@v4.6.2
         with:
           name: generated-readme

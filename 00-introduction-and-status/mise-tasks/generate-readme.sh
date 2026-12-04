@@ -10,9 +10,19 @@ if ! command -v sbx >/dev/null 2>&1; then
   exit 1
 fi
 
+if ! command -v jq >/dev/null 2>&1; then
+  printf 'error: jq command not found (install jq to validate diagnose output)\n' >&2
+  exit 1
+fi
+
 command_output() {
   local output_var="$1"
   shift
+  local status_var=""
+  if [[ "$1" == "--status-var" ]]; then
+    status_var="$2"
+    shift 2
+  fi
   local result status stderr_file stderr_output
   stderr_file="$(mktemp)"
 
@@ -31,7 +41,12 @@ command_output() {
   printf ' %q' "$@" >&2
   printf ' (exit %s)\n' "$status" >&2
 
-  if (( status != 0 )); then
+  if [[ -n "$status_var" ]]; then
+    printf -v "$status_var" '%s' "$status"
+    if [[ -n "$stderr_output" ]]; then
+      printf '[generate-readme] stderr from %s:\n%s\n' "$1" "$stderr_output" >&2
+    fi
+  elif (( status != 0 )); then
     result="$(printf 'Command exited with status %s.\n\n%s' "$status" "$result")"
     if [[ -n "$stderr_output" ]]; then
       result="$(printf '%s\n\n%s' "$result" "$stderr_output")"
@@ -50,7 +65,13 @@ command_output SBX_DAEMON_STOP sbx daemon stop
 command_output SBX_DAEMON_STOPPED_STATUS sbx daemon status --format json
 command_output SBX_DAEMON_START sbx daemon start --detach
 command_output SBX_DAEMON_STARTED_STATUS sbx daemon status --format json
-command_output SBX_DIAGNOSE sbx diagnose --format json
+command_output SBX_DIAGNOSE --status-var SBX_DIAGNOSE_STATUS sbx diagnose --format json
+if (( SBX_DIAGNOSE_STATUS != 0 )) ||
+  ! jq -e '.summary.warn == 0 and .summary.fail == 0' <<<"$SBX_DIAGNOSE" >/dev/null; then
+  printf 'error: sbx diagnose must exit 0 and report zero warnings and failures (exit %s)\n%s\n' \
+    "$SBX_DIAGNOSE_STATUS" "${SBX_DIAGNOSE//$HOME/<HOME>}" >&2
+  exit 1
+fi
 command_output SBX_LS sbx ls --format json
 
 # Hide values that change on every run while preserving the JSON structure.
