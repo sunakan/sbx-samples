@@ -16,8 +16,6 @@ jobs:
 
       - name: Install mise tools
         uses: jdx/mise-action@v5.5.0
-        with:
-          minimum_release_age: 7d
 
       - name: Install sbx and envsubst
         run: |
