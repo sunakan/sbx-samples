@@ -1,0 +1,42 @@
+name: Check generated README
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-generated-readme:
+    runs-on: macos-26
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6.1.0
+
+      - name: Install mise tools
+        uses: jdx/mise-action@v5.5.0
+        with:
+          minimum_release_age: 7d
+
+      - name: Install sbx and envsubst
+        run: |
+          brew trust docker/tap
+          brew install docker/tap/sbx gettext
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      - name: Generate README
+        working-directory: 00-introduction-and-status
+        run: mise generate-readme
+
+      - name: Check for generated changes
+        run: |
+          git diff -- 00-introduction-and-status/README.md
+          git diff --exit-code -- 00-introduction-and-status/README.md
+
+      - name: Upload generated README
+        if: always()
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: generated-readme
+          path: 00-introduction-and-status/README.md
