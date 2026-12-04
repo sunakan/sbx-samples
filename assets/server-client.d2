@@ -1,0 +1,36 @@
+vars: {
+  d2-config: {
+    pad: 0
+  }
+}
+
+macOS: {
+  grid-rows: 2
+  grid-gap: 48
+  horizontal-gap: 48
+  vertical-gap: 32
+
+  client: {
+    label: "sbx コマンド\n(クライアント)"
+    style.fill: "#ddf4ff"
+    style.stroke: "#0550ae"
+    style.stroke-width: 3
+  }
+
+  server: {
+    label: "sandboxd\n(サーバー)"
+    style.fill: "#fbefff"
+    style.stroke: "#8250df"
+    style.stroke-width: 2
+  }
+
+  socket: {
+    label: "Unix ドメイン ソケット\nsandboxd.sock\n~/Library/Application Support/\ncom.docker.sandboxes/sandboxes/\nsandboxd/sandboxd.sock"
+    style.fill: "#f6f8fa"
+    style.stroke: "#57606a"
+    style.stroke-width: 2
+  }
+
+  client <-> socket
+  server <-> socket
+}
