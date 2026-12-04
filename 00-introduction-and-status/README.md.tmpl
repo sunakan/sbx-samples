@@ -1,0 +1,124 @@
+# 00: 導入と状態確認
+
+`sbx` が利用できる状態かを確認し、CLI・daemon・sandbox の状態を調べる。
+
+このサンプルでは sandbox の作成、ログイン、設定変更は行わない。
+
+## 前提
+
+- Docker Sandboxes が動作する環境
+- `sbx` CLI がインストール済み
+
+インストール手順は [Docker Sandboxes の公式インストールガイド](https://docs.docker.com/ai/sandboxes/install/) を参照。
+
+## 1. CLI のバージョンを確認
+
+```sh
+sbx version --format json
+```
+
+```json
+${SBX_VERSION_JSON}
+```
+
+YAML 形式も確認できる。
+
+```sh
+sbx version --format yaml
+```
+
+```yaml
+${SBX_VERSION_YAML}
+```
+
+## 2. 利用可能なコマンドを確認
+
+```sh
+sbx --help
+```
+
+<details>
+<summary>sbx --help の出力</summary>
+
+```text
+${SBX_HELP}
+```
+
+</details>
+
+トップレベルのコマンド一覧を表示する。各コマンドの詳細は `sbx <command> --help` で確認できる。
+
+## 3. daemon(サーバー) が停止した状態を確認
+
+`sbx` CLI (クライアント) は Unix ドメインソケット経由で `sandboxd` (サーバー) と通信する。
+
+![sbx CLIとsandboxdのclient-server構成](../assets/server-client.svg)
+
+```sh
+sbx daemon stop
+```
+
+```text
+${SBX_DAEMON_STOP}
+```
+
+停止状態を確認する。
+
+```sh
+sbx daemon status --format json
+```
+
+```json
+${SBX_DAEMON_STOPPED_STATUS}
+```
+
+## 4. daemon(サーバー) が起動した状態を確認
+
+`--detach` を指定すると、daemon(サーバー) をバックグラウンドで起動される。
+
+```sh
+sbx daemon start --detach
+```
+
+```text
+${SBX_DAEMON_START}
+```
+
+起動状態を確認する。
+
+```sh
+sbx daemon status --format json
+```
+
+```json
+${SBX_DAEMON_STARTED_STATUS}
+```
+
+## 5. 環境を診断
+
+```sh
+sbx diagnose --format json
+```
+
+<details>
+<summary>sbx diagnose の出力</summary>
+
+```json
+${SBX_DIAGNOSE}
+```
+
+</details>
+
+診断結果にエラーがある場合は、表示された項目を公式ドキュメントで確認する。daemon(サーバー) が停止している環境では、daemon(サーバー) 関連の診断項目が失敗することがある。
+
+## 6. sandbox の一覧を確認
+
+```sh
+sbx ls --format json
+```
+
+```json
+${SBX_LS}
+```
+
+初回利用なら一覧が空。
