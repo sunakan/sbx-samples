@@ -23,6 +23,15 @@ jobs:
           brew install docker/tap/sbx gettext
           echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
 
+      - name: Sign in to Docker Sandboxes
+        env:
+          DOCKER_ID: ${{ secrets.DOCKER_ID }}
+          DOCKER_PAT: ${{ secrets.DOCKER_PAT_SBX_SAMPLE_GHA }}
+        run: |
+          : "${DOCKER_ID:?Set the DOCKER_ID repository secret}"
+          : "${DOCKER_PAT:?Set the DOCKER_PAT_SBX_SAMPLE_GHA repository secret}"
+          printf '%s\n' "$DOCKER_PAT" | sbx login --username "$DOCKER_ID" --password-stdin
+
       - name: Generate README
         working-directory: 00-introduction-and-status
         run: mise generate-readme
