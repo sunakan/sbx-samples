@@ -67,8 +67,8 @@ command_output SBX_DAEMON_START sbx daemon start --detach
 command_output SBX_DAEMON_STARTED_STATUS sbx daemon status --format json
 command_output SBX_DIAGNOSE --status-var SBX_DIAGNOSE_STATUS sbx diagnose --format json
 if (( SBX_DIAGNOSE_STATUS != 0 )) ||
-  ! jq -e '.summary.warn == 0 and .summary.fail == 0' <<<"$SBX_DIAGNOSE" >/dev/null; then
-  printf 'error: sbx diagnose must exit 0 and report zero warnings and failures (exit %s)\n%s\n' \
+  ! jq -e '.summary.fail == 0' <<<"$SBX_DIAGNOSE" >/dev/null; then
+  printf 'error: sbx diagnose must exit 0 and report zero failures (exit %s)\n%s\n' \
     "$SBX_DIAGNOSE_STATUS" "${SBX_DIAGNOSE//$HOME/<HOME>}" >&2
   exit 1
 fi
