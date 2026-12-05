@@ -10,3 +10,4 @@ Docker と CLI の基本を知っている人を対象に、各サンプルで�
 
 - [00-introduction-and-status](./00-introduction-and-status/): `sbx` の導入状態と sandbox の状態を確認する
 
+- [01-sandbox-lifecycle](./01-sandbox-lifecycle/): sandbox を作成し、詳細確認・停止・削除を試す

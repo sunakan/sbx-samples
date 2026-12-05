@@ -1,0 +1,58 @@
+<!-- README.md.tmpl から生成。編集後は mise generate-readme を実行。 -->
+
+# 01 Sandbox lifecycle
+
+ローカルに shell sandbox を作成し、停止と削除で一覧がどう変わるかを確認する。
+
+## 前提
+
+[00-introduction-and-status](../00-introduction-and-status/) を済ませ、`sbx ls` を実行できる状態にしておく。
+
+実行例を更新するには、このディレクトリで `mise generate-readme` を実行する。一覧の出力例にはサンプル用 sandbox だけを表示する。
+
+## 1. 作成前の一覧を確認する
+
+```sh
+sbx ls --format json
+```
+
+${SBX_BEFORE}一覧に `sample-01` がないことを確認する。同名の sandbox がある場合は、以降のコマンドすべてで未使用の名前に置き換える。
+
+## 2. sandbox を作成する
+
+![Docker Hub から Shell キットを取得して sandbox を作成する流れ](../assets/pull-sbx-kit.svg)
+
+Docker Hub から必要なデータを取得して作成する流れは、Docker コンテナの作成に似ている。Docker はイメージを使い、ここでは `sbx` が Shell キットを使う。
+
+```sh
+sbx create --name sample-01 --cpus 1 --memory 1g ${SBX_SHELL_KIT}
+sbx ls --format json
+```
+
+${SBX_CREATED}`shell` は AI エージェントを含まない。パスを指定せずに作成するので、ホストのワークスペースはマウントされない。作成した sandbox が一覧に加わったことを確認する。
+
+## 3. 詳細を確認する
+
+```sh
+sbx inspect sample-01 --format json
+```
+
+${SBX_INSPECT}作成した sandbox の ID、名前、状態を確認する。
+
+## 4. 停止する
+
+```sh
+sbx stop sample-01 --format json
+sbx ls --format json
+```
+
+${SBX_STOPPED}停止後も同じ sandbox が一覧に残ることを確認する。
+
+## 5. 削除する
+
+```sh
+sbx rm sample-01 --format json
+sbx ls --format json
+```
+
+${SBX_REMOVED}削除の確認が表示されたら、この手順で作成した sandbox の名前を確認して承認する。一覧から消えたら完了。

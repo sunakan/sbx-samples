@@ -5,6 +5,19 @@
   // mise.toml / mise.lock の更新対象は、リリースから7日経過したものにする。
   "minimumReleaseAge": "7 days",
 
+  // README 生成スクリプトに書いた Shell キットのタグを Renovate の更新対象にする。
+  "customManagers": [
+    {
+      "customType": "regex",
+      // 01 の生成スクリプトだけを検索する。README はテンプレートから再生成して反映する。
+      "managerFilePatterns": ["/^01-sandbox-lifecycle\\/mise-tasks\\/generate-readme\\.sh$/"],
+      // Docker Hub でイメージのタグを照会する。
+      "datasourceTemplate": "docker",
+      // shell_kit の代入からイメージ名（depName）と現在のタグ（currentValue）を抽出する。
+      "matchStrings": ["shell_kit='(?<depName>docker\\.io/sbx/shell):(?<currentValue>[^'\\s]+)'"]
+    }
+  ],
+
   // mise.lock を定期更新し、mise.toml のツール更新をロックファイルに反映する。
   "lockFileMaintenance": {
     "enabled": true

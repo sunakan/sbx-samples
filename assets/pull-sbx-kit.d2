@@ -1,0 +1,24 @@
+direction: right
+
+docker_hub: {
+  label: "Docker Hub (docker.io)\nsbx/shell:1.1.0"
+  style.fill: "#ddf4ff"
+  style.stroke: "#0550ae"
+}
+
+local: {
+  label: "ローカルの Docker Sandboxes"
+
+  cli: "sbx create --name sample-01\n--cpus 1 --memory 1g\ndocker.io/sbx/shell:1.1.0"
+  daemon: {
+    label: "sandboxd\n(サーバー)"
+    style.fill: "#fbefff"
+    style.stroke: "#8250df"
+  }
+  sandbox: "sandbox\nsample-01"
+
+  cli -> daemon: 作成を依頼
+  daemon -> sandbox: キットを使って作成
+}
+
+docker_hub -> local.daemon: Shell キットを取得(OCI 形式)
