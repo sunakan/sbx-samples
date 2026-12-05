@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+
+  // mise.toml / mise.lock の更新対象は、リリースから7日経過したものにする。
+  "minimumReleaseAge": "7 days",
+
+  // mise.lock を定期更新し、mise.toml のツール更新をロックファイルに反映する。
+  "lockFileMaintenance": {
+    "enabled": true
+  }
+}
